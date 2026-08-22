@@ -155,6 +155,7 @@ impl<C: openxr_data::Compositor> Input<C> {
             extra_actions,
             per_profile_bindings,
             per_profile_pose_bindings,
+            per_profile_input_paths,
             ..
         } = binding_context;
 
@@ -226,6 +227,22 @@ impl<C: openxr_data::Compositor> Input<C> {
             .map(|(k, v)| (k, action_map_to_secondary(&mut act_guard, v)))
             .collect();
 
+        let per_profile_input_paths = per_profile_input_paths
+            .into_iter()
+            .map(|(profile_path, action_map)| {
+                let sec: slotmap::SecondaryMap<_, _> = action_map
+                    .into_iter()
+                    .filter_map(|(name, paths)| {
+                        let key = act_guard.iter().find_map(|(key, super::Action { path })| {
+                            (*path == name).then_some(key)
+                        });
+                        key.map(|k| (k, paths))
+                    })
+                    .collect();
+                (profile_path, sec)
+            })
+            .collect();
+
         let loaded = super::ManifestLoadedActions {
             sets,
             actions,
@@ -233,6 +250,7 @@ impl<C: openxr_data::Compositor> Input<C> {
             extra_actions,
             per_profile_bindings,
             per_profile_pose_bindings,
+            per_profile_input_paths,
             _info_action: info_action,
             info_set,
             haptic_action,
