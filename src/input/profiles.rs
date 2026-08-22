@@ -278,6 +278,9 @@ pub struct ProfileProperties {
     /// Corresponds to Prop_ControllerType_String
     /// Can be pulled from a SteamVR System Report
     pub openvr_controller_type: &'static CStr,
+    /// Corresponds to Prop_InputProfilePath_String.
+    /// Games such as No Man's Sky use this (not ControllerType_String) to pick button glyphs.
+    pub input_profile_path: &'static CStr,
     /// Corresponds to RenderModelName_String
     /// Can be found in SteamVR under resources/rendermodels (some are in driver subdirs)
     pub render_model_name: Property<&'static CStr>,

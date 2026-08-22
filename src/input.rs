@@ -309,13 +309,18 @@ impl<C: openxr_data::Compositor> Input<C> {
             })
         });
 
+        let name_of = |p: xr::Path| self.openxr.instance.path_to_string(p).unwrap_or_default();
         let preferred_profile = loaded
             .per_profile_input_paths
             .iter()
             .max_by_key(|(profile, map)| {
+                let name = name_of(**profile);
                 let total_paths: usize = map.values().map(Vec::len).sum();
                 let is_non_simple = simple_profile.map(|sp| **profile != sp).unwrap_or(true);
-                (is_non_simple as usize, total_paths)
+                // NMS queries bindings at init, before an interaction profile is reported.
+                // Prefer Touch so Quest/WiVRn users get oculus_touch glyphs instead of Index.
+                let is_touch = name.contains("touch_controller");
+                (is_touch as usize, is_non_simple as usize, total_paths)
             })
             .map(|(p, _)| *p);
 
@@ -720,7 +725,7 @@ impl<C: openxr_data::Compositor> vr::IVRInput011_Interface for Input<C> {
             );
         }
 
-        debug!(
+        info!(
             "GetActionBindingInfo: action {action_name:?} → {count} binding(s) (related_actions={})",
             related_action_keys.len(),
         );

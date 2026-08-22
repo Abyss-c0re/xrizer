@@ -255,6 +255,7 @@ impl TrackedDevice {
         match property {
             // Audica likes to apply controller specific tweaks via this property
             vr::ETrackedDeviceProperty::ControllerType_String => Some(data.openvr_controller_type),
+            vr::ETrackedDeviceProperty::InputProfilePath_String => Some(data.input_profile_path),
             // I Expect You To Die 3 identifies controllers with this property -
             // why it couldn't just use ControllerType instead is beyond me...
             // Because some controllers have different model names for each hand......

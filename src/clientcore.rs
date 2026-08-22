@@ -8,6 +8,7 @@ use crate::{
     overlay::OverlayMan,
     overlayview::OverlayView,
     rendermodels::RenderModels,
+    resources::Resources,
     screenshots::Screenshots,
     settings::Settings,
     system::System,
@@ -237,6 +238,7 @@ impl IVRClientCore003_Interface for ClientCore {
             .or_else(|| self.try_interface(interface, |_| OverlayView::default()))
             .or_else(|| self.try_interface(interface, |_| Screenshots::default()))
             .or_else(|| self.try_interface(interface, |_| Settings::default()))
+            .or_else(|| self.try_interface(interface, |_| Resources::default()))
             .or_else(|| self.try_interface(interface, |_| UnknownInterfaces::default()))
             .unwrap_or_else(|| {
                 warn!("app requested unknown interface {interface:?}");
@@ -256,6 +258,8 @@ impl IVRClientCore003_Interface for ClientCore {
                 Applications::supported_versions(),
                 OverlayView::supported_versions(),
                 Screenshots::supported_versions(),
+                Settings::supported_versions(),
+                Resources::supported_versions(),
                 UnknownInterfaces::supported_versions(),
             ]
             .concat()
